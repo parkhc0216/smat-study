@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMAT Module A 학습 계획표</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --text:#1c1f24; --sub:#6b7280; --line:#e6e8ec;
+    --accent:#2563eb; --red:#dc2626; --green:#16a34a; --amber:#d97706;
+    --today:#fff7d6; --weekend:#fafbfc; --input:#ffffff;
+    --study:#dbeafe; --study-t:#1e40af;
+    --review:#dcfce7; --review-t:#166534;
+    --buffer:#eef1f4; --buffer-t:#475569;
+    --second:#ede9fe; --second-t:#5b21b6;
+    --mock:#ffedd5; --mock-t:#9a3412;
+    --final:#fee2e2; --final-t:#991b1b;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121417; --card:#1b1e23; --text:#e8eaed; --sub:#9aa0a6; --line:#2c3036;
+      --accent:#60a5fa; --red:#f87171; --green:#4ade80; --amber:#fbbf24;
+      --today:#3a3320; --weekend:#181b1f; --input:#15181c;
+      --study:#1e3a5f; --study-t:#bfdbfe;
+      --review:#173d2a; --review-t:#bbf7d0;
+      --buffer:#2a2f36; --buffer-t:#cbd5e1;
+      --second:#2e2552; --second-t:#ddd6fe;
+      --mock:#4a2a14; --mock-t:#fed7aa;
+      --final:#4c1d1d; --final-t:#fecaca;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:16px 14px 60px}
+  h1{font-size:20px; margin:8px 2px 2px}
+  .period{color:var(--sub); font-size:13px; margin:0 2px 14px}
+
+  .summary{
+    position:sticky; top:0; z-index:5;
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:14px 16px; margin-bottom:14px; box-shadow:0 4px 14px rgba(0,0,0,.05);
+  }
+  .sum-top{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  .dday{font-size:26px; font-weight:800; color:var(--red); letter-spacing:-.5px}
+  .dday small{display:block; font-size:12px; font-weight:500; color:var(--sub); letter-spacing:0}
+  .prog{flex:1; min-width:170px}
+  .prog-label{display:flex; justify-content:space-between; font-size:13px; color:var(--sub); margin-bottom:6px}
+  .prog-label b{color:var(--text)}
+  .bar{height:10px; background:var(--line); border-radius:99px; overflow:hidden}
+  .bar > i{display:block; height:100%; width:0; background:var(--accent); border-radius:99px; transition:width .3s}
+  .btn{
+    border:1px solid var(--line); background:var(--card); color:var(--text);
+    border-radius:10px; padding:8px 12px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit;
+  }
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+  .btn:disabled{opacity:.5; cursor:default}
+  .sum-bottom{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px}
+  .legend{display:flex; flex-wrap:wrap; gap:6px}
+  .sync{
+    display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:var(--sub);
+    border:1px solid var(--line); background:var(--card); border-radius:99px; padding:5px 10px; cursor:pointer; font-family:inherit;
+  }
+  .sync i{width:8px; height:8px; border-radius:50%; background:var(--sub); display:inline-block}
+  .sync.ok i{background:var(--green)} .sync.busy i{background:var(--amber)} .sync.err i{background:var(--red)}
+
+  .tag{display:inline-block; font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:99px; white-space:nowrap; vertical-align:1px}
+  .t-학습{background:var(--study); color:var(--study-t)}
+  .t-복습{background:var(--review); color:var(--review-t)}
+  .t-버퍼{background:var(--buffer); color:var(--buffer-t)}
+  .t-2회독{background:var(--second); color:var(--second-t)}
+  .t-모의고사{background:var(--mock); color:var(--mock-t)}
+  .t-최종점검{background:var(--final); color:var(--final-t)}
+
+  .phase{font-size:13px; font-weight:800; color:var(--accent); margin:22px 4px 8px; letter-spacing:.2px}
+  .week{background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-bottom:12px}
+  .week-head{display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:10px 14px; border-bottom:1px solid var(--line)}
+  .week-head b{font-size:15px}
+  .week-head span{font-size:12px; color:var(--sub)}
+  .week-done{font-size:12px; color:var(--sub); white-space:nowrap}
+  .row{
+    display:grid; grid-template-columns:34px 62px 1fr; gap:6px; align-items:start;
+    padding:10px 12px; border-bottom:1px solid var(--line); cursor:pointer; -webkit-tap-highlight-color:transparent;
+  }
+  .row:last-child{border-bottom:0}
+  .row.weekend{background:var(--weekend)}
+  .row.today{background:var(--today)}
+  .row input{width:20px; height:20px; margin:2px 0 0 2px; accent-color:var(--accent); cursor:pointer}
+  .date{font-weight:700; font-size:14px; line-height:1.3}
+  .date .dow{display:block; font-size:12px; font-weight:500; color:var(--sub)}
+  .date .dow.sat{color:#3b82f6} .date .dow.sun{color:var(--red)}
+  .body{font-size:14.5px; line-height:1.45}
+  .body .txt{margin-left:4px}
+  .memo{display:inline-block; margin-left:6px; font-size:11.5px; color:var(--red); border:1px solid currentColor; border-radius:6px; padding:0 5px; white-space:nowrap; vertical-align:1px}
+  .today-badge{display:inline-block; margin-left:6px; font-size:11px; font-weight:800; color:#b45309}
+  .row.done .txt{text-decoration:line-through; color:var(--sub)}
+  .row.done .tag{opacity:.55}
+  .exam{background:var(--final); color:var(--final-t); border-radius:14px; padding:14px 16px; font-weight:800; font-size:16px; text-align:center; margin-top:4px}
+  .foot{color:var(--sub); font-size:12px; margin:16px 4px 0; line-height:1.6}
+
+  /* 동기화 설정 창 */
+  .overlay{position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:20; display:none; align-items:flex-start; justify-content:center; padding:24px 12px; overflow:auto}
+  .overlay.open{display:flex}
+  .panel{background:var(--card); border-radius:16px; width:100%; max-width:520px; padding:18px; box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  .panel h2{font-size:17px; margin:0 0 4px}
+  .panel .desc{font-size:13px; color:var(--sub); margin:0 0 14px; line-height:1.55}
+  .panel h3{font-size:14px; margin:16px 0 8px}
+  .panel textarea, .panel input[type=email], .panel input[type=password]{
+    width:100%; border:1px solid var(--line); background:var(--input); color:var(--text);
+    border-radius:10px; padding:10px; font-size:14px; font-family:inherit;
+  }
+  .panel textarea{min-height:120px; font-family:ui-monospace,Menlo,monospace; font-size:12px}
+  .panel .fields{display:grid; gap:8px}
+  .panel .actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .msg{font-size:13px; margin-top:10px; line-height:1.5; min-height:1em}
+  .msg.err{color:var(--red)} .msg.ok{color:var(--green)}
+  .panel details{border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-top:14px}
+  .panel summary{font-size:13.5px; font-weight:700; cursor:pointer}
+  .panel ol{font-size:13px; line-height:1.65; padding-left:18px; margin:10px 0 6px}
+  .panel pre{background:var(--input); border:1px solid var(--line); border-radius:8px; padding:10px; font-size:11.5px; overflow:auto; margin:8px 0}
+  .who{font-size:14px; padding:10px 12px; border:1px solid var(--line); border-radius:10px}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SMAT Module A 학습 계획표</h1>
+  <p class="period">2026.12.21 (월) ~ 2027.02.12 (금) · 평일 학습 / 주말 복습</p>
+
+  <div class="summary">
+    <div class="sum-top">
+      <div class="dday" id="dday">D-0<small>시험일 2/13 (토)</small></div>
+      <div class="prog">
+        <div class="prog-label"><span>진도율</span><span><b id="pct">0%</b> · <span id="cnt">0 / 0</span></span></div>
+        <div class="bar"><i id="bar"></i></div>
+      </div>
+      <button class="btn" id="goToday" type="button">오늘로</button>
+    </div>
+    <div class="sum-bottom">
+      <div class="legend">
+        <span class="tag t-학습">학습</span><span class="tag t-복습">복습</span><span class="tag t-버퍼">버퍼</span>
+        <span class="tag t-2회독">2회독</span><span class="tag t-모의고사">모의고사</span><span class="tag t-최종점검">최종점검</span>
+      </div>
+      <button class="sync" id="syncBtn" type="button"><i></i><span id="syncText">이 기기에만 저장</span></button>
+    </div>
+  </div>
+
+  <div id="plan"></div>
+  <div class="exam">2/13 (토) · SMAT Module A 시험일</div>
+  <p class="foot">
+    줄을 누르면 완료로 체크돼요. 오른쪽 위 동기화 버튼에서 Firebase에 로그인하면 여러 기기에서 같은 진도를 볼 수 있어요.<br>
+    S1 비즈니스 에티켓/매너 · S2 이미지 메이킹 · S3 고객 심리의 이해 · S4 고객 커뮤니케이션 · S5 회의 기획 및 의전 실무
+  </p>
+</div>
+
+<!-- 동기화 설정 창 -->
+<div class="overlay" id="overlay">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <h2 id="pTitle">기기 간 동기화 (Firebase)</h2>
+    <p class="desc">처음 한 번은 <b>계정 만들기</b>, 다른 기기에서는 같은 이메일로 <b>로그인</b>만 하면 체크 내용이 실시간으로 맞춰져요.</p>
+
+    <!-- 1단계: Firebase 설정 -->
+    <section id="stepConfig">
+      <h3>Firebase 설정 붙여넣기</h3>
+      <textarea id="cfgInput" placeholder="Firebase 콘솔 › 프로젝트 설정 › 내 앱(웹)의 firebaseConfig 코드를 통째로 붙여넣으세요.&#10;&#10;const firebaseConfig = {&#10;  apiKey: &quot;...&quot;,&#10;  authDomain: &quot;...&quot;,&#10;  projectId: &quot;...&quot;,&#10;  ...&#10;};"></textarea>
+      <div class="actions"><button class="btn primary" id="cfgSave" type="button">설정 저장</button></div>
+    </section>
+
+    <!-- 2단계: 로그인 -->
+    <section id="stepLogin" class="hidden">
+      <h3>로그인</h3>
+      <div class="fields">
+        <input type="email" id="email" placeholder="이메일" autocomplete="username">
+        <input type="password" id="pw" placeholder="비밀번호 (6자 이상)" autocomplete="current-password">
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="loginBtn" type="button">로그인</button>
+        <button class="btn" id="signupBtn" type="button">처음이면 계정 만들기</button>
+      </div>
+    </section>
+
+    <!-- 로그인됨 -->
+    <section id="stepIn" class="hidden">
+      <h3>동기화 중</h3>
+      <div class="who" id="whoText"></div>
+      <div class="actions"><button class="btn" id="logoutBtn" type="button">로그아웃</button></div>
+    </section>
+
+    <div class="msg" id="pMsg"></div>
+
+    <details id="setupGuide">
+      <summary>Firebase 처음 설정하는 방법</summary>
+      <ol>
+        <li>console.firebase.google.com 에서 프로젝트를 만들어요.</li>
+        <li><b>Build › Authentication › 시작하기</b>에서 로그인 방법으로 <b>이메일/비밀번호</b>를 켜요.</li>
+        <li><b>Build › Firestore Database › 데이터베이스 만들기</b>를 누르고, 위치는 서울(asia-northeast3)로 해요.</li>
+        <li>Firestore의 <b>규칙</b> 탭에 아래 내용을 붙여넣고 <b>게시</b>를 눌러요. 본인 계정만 본인 기록을 읽고 쓸 수 있게 막는 규칙이에요.</li>
+      </ol>
+      <pre id="rulesText">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /smatPlans/{uid} {
+      allow read, write: if request.auth != null
+                         &amp;&amp; request.auth.uid == uid;
+    }
+  }
+}</pre>
+      <div class="actions"><button class="btn" id="copyRules" type="button">규칙 복사</button></div>
+      <ol start="5">
+        <li><b>프로젝트 설정(톱니바퀴) › 내 앱 › 웹(&lt;/&gt;)</b>으로 앱을 등록하면 나오는 <b>firebaseConfig</b> 코드를 위 1번 칸에 붙여넣어요.</li>
+        <li>다른 기기에서도 이 파일을 열고 같은 설정과 같은 계정으로 로그인하면 끝이에요.</li>
+      </ol>
+    </details>
+
+    <div class="actions" style="justify-content:space-between; margin-top:14px">
+      <button class="btn" id="cfgReset" type="button">Firebase 설정 지우기</button>
+      <button class="btn primary" id="closePanel" type="button" style="margin-left:auto">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ───────── 설정 ─────────
+   firebaseConfig를 여기에 넣어 두면 기기마다 붙여넣지 않아도 돼요.
+   예) const BUILT_IN_CONFIG = { apiKey:"...", authDomain:"...", projectId:"...", appId:"..." };  */
+const BUILT_IN_CONFIG = {
+  apiKey: "AIzaSyC32YXl6qi5JtF0Egx8r9p1nJkuuyeoP4U",
+  authDomain: "smat-study.firebaseapp.com",
+  projectId: "smat-study",
+  storageBucket: "smat-study.firebasestorage.app",
+  messagingSenderId: "857057223582",
+  appId: "1:857057223582:web:f6c3aac048ff59a5deec8f"
+};
+
+const SDK_VERSION = "13.5.1";
+const SDK_HOSTS = [
+  v => `https://cdn.jsdelivr.net/npm/firebase@${v}/`,
+  v => `https://www.gstatic.com/firebasejs/${v}/`
+];
+const EXAM = new Date(2027, 1, 13);
+const STORE_KEY = "smatA-plan-2027-v1";
+const CFG_KEY = "smatA-firebase-config-v2";
+const COLLECTION = "smatPlans";
+
+const WEEKS = [
+  {phase:"1회독", title:"1주차 · S1 비즈니스 에티켓/매너"},
+  {phase:"1회독", title:"2주차 · S2 이미지 메이킹"},
+  {phase:"1회독", title:"3주차 · S3 고객 심리의 이해"},
+  {phase:"1회독", title:"4주차 · S4 고객 커뮤니케이션"},
+  {phase:"1회독", title:"5주차 · S5 회의 기획 및 의전 실무"},
+  {phase:"2회독", title:"6주차 · 전 과목 2회독"},
+  {phase:"실전",  title:"7주차 · 모의고사 01~03회"},
+  {phase:"실전",  title:"8주차 · 빈출족보 · 최종 점검"}
+];
+const PHASE_LABEL = {
+  "1회독":"PHASE 1 · 개념 1회독 (12/21 ~ 1/24)",
+  "2회독":"PHASE 2 · 2회독 (1/25 ~ 1/31)",
+  "실전":"PHASE 3 · 실전 대비 (2/1 ~ 2/12)"
+};
+const PLAN = [
+  ["2026-12-21","학습","S1 · CH01 에티켓과 매너의 이해",""],
+  ["2026-12-22","학습","S1 · CH02 기본 비즈니스 응대",""],
+  ["2026-12-23","학습","S1 · CH03 상황별 비즈니스 응대",""],
+  ["2026-12-24","학습","S1 · CH04 전화 응대",""],
+  ["2026-12-25","학습","S1 · CH05 글로벌 매너","성탄절"],
+  ["2026-12-26","복습","S1 적중 예상문제 풀이·채점",""],
+  ["2026-12-27","복습","S1 오답 정리 + CH01~05 핵심 다시 보기",""],
+  ["2026-12-28","학습","S2 · CH01 이미지와 이미지 메이킹의 이해",""],
+  ["2026-12-29","학습","S2 · CH02 첫인상 관리(표정/용모, 복장)",""],
+  ["2026-12-30","학습","S2 · CH03 기본자세와 동작 이미지",""],
+  ["2026-12-31","학습","S2 · CH04 음성 이미지",""],
+  ["2027-01-01","버퍼","휴식 또는 밀린 분량 보충","신정"],
+  ["2027-01-02","복습","S2 적중 예상문제 풀이·채점",""],
+  ["2027-01-03","복습","S2 오답 정리 + S1 핵심 다시 보기",""],
+  ["2027-01-04","학습","S3 · CH01 고객 심리의 이해",""],
+  ["2027-01-05","학습","S3 · CH02 고객 분류",""],
+  ["2027-01-06","학습","S3 · CH03 고객의 의사 결정 과정",""],
+  ["2027-01-07","학습","S3 · CH04 고객의 성격 유형에 대한 이해",""],
+  ["2027-01-08","버퍼","S1~S3 핵심 요약노트 + 밀린 분량 보충",""],
+  ["2027-01-09","복습","S3 적중 예상문제 풀이·채점",""],
+  ["2027-01-10","복습","S3 오답 정리 + S2 핵심 다시 보기",""],
+  ["2027-01-11","학습","S4 · CH01 커뮤니케이션의 이해",""],
+  ["2027-01-12","학습","S4 · CH02 커뮤니케이션의 이론",""],
+  ["2027-01-13","학습","S4 · CH03 커뮤니케이션의 기법",""],
+  ["2027-01-14","학습","S4 · CH04 설득과 협상",""],
+  ["2027-01-15","버퍼","S4 요약노트 + 밀린 분량 보충",""],
+  ["2027-01-16","복습","S4 적중 예상문제 풀이·채점",""],
+  ["2027-01-17","복습","S4 오답 정리 + S3 핵심 다시 보기",""],
+  ["2027-01-18","학습","S5 · CH01 MICE의 이해",""],
+  ["2027-01-19","학습","S5 · CH02 회의의 기획과 실무",""],
+  ["2027-01-20","학습","S5 · CH03 의전의 기획과 실무",""],
+  ["2027-01-21","학습","S5 · CH04 프레젠테이션",""],
+  ["2027-01-22","버퍼","S5 요약노트 + 밀린 분량 보충",""],
+  ["2027-01-23","복습","S5 적중 예상문제 풀이·채점",""],
+  ["2027-01-24","복습","S5 오답 정리 + S4 핵심 다시 보기","1회독 완료"],
+  ["2027-01-25","2회독","S1 비즈니스 에티켓/매너 (요약노트·오답 위주)",""],
+  ["2027-01-26","2회독","S2 이미지 메이킹",""],
+  ["2027-01-27","2회독","S3 고객 심리의 이해",""],
+  ["2027-01-28","2회독","S4 고객 커뮤니케이션",""],
+  ["2027-01-29","2회독","S5 회의 기획 및 의전 실무",""],
+  ["2027-01-30","복습","적중 예상문제 S1~S3 틀린 문제 다시 풀기",""],
+  ["2027-01-31","복습","적중 예상문제 S4~S5 틀린 문제 다시 풀기","2회독 완료"],
+  ["2027-02-01","모의고사","모의고사 01회 (시간 재고 실전처럼) + 채점",""],
+  ["2027-02-02","모의고사","01회 오답 분석 + 관련 개념 찾아 보기",""],
+  ["2027-02-03","모의고사","모의고사 02회 + 채점",""],
+  ["2027-02-04","모의고사","02회 오답 분석 + 관련 개념 찾아 보기",""],
+  ["2027-02-05","모의고사","모의고사 03회 + 채점",""],
+  ["2027-02-06","복습","03회 오답 분석 + 관련 개념 찾아 보기","설 연휴"],
+  ["2027-02-07","복습","오답노트 가볍게 훑기","설날"],
+  ["2027-02-08","학습","빈출족보 1회독","설 연휴"],
+  ["2027-02-09","학습","모의고사 01~03회 틀린 문제 다시 풀기","대체공휴일"],
+  ["2027-02-10","학습","약점 SUBJECT 개념 보강 (오답 많은 과목 위주)",""],
+  ["2027-02-11","학습","빈출족보 2회독 + 오답노트 전체",""],
+  ["2027-02-12","최종점검","빈출족보·오답노트 최종 훑기","시험 전날"]
+];
+const VALID_DATES = new Set(PLAN.map(r => r[0]));
+
+/* ───────── 공통 ───────── */
+const $ = id => document.getElementById(id);
+const DOW = ["일","월","화","수","목","금","토"];
+const toDate = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const todayStr = (() => { const t = new Date(), p = n => String(n).padStart(2,"0"); return `${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}`; })();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let done = {};
+try { done = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch (e) { done = {}; }
+function saveLocal(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(done)); } catch (e) {} }
+
+/* ───────── 화면 ───────── */
+function render(){
+  let html = "", lastPhase = "";
+  WEEKS.forEach((wk, w) => {
+    const days = PLAN.slice(w*7, w*7+7);
+    if (!days.length) return;
+    if (wk.phase !== lastPhase){ html += `<div class="phase">${PHASE_LABEL[wk.phase]}</div>`; lastPhase = wk.phase; }
+    const f = toDate(days[0][0]), l = toDate(days[days.length-1][0]);
+    html += `<section class="week"><div class="week-head"><div><b>${esc(wk.title)}</b> <span>${f.getMonth()+1}/${f.getDate()} ~ ${l.getMonth()+1}/${l.getDate()}</span></div><div class="week-done" data-week="${w}"></div></div>`;
+    for (const [ds, type, text, memo] of days){
+      const d = toDate(ds), dw = d.getDay();
+      const cls = ["row"];
+      if (dw === 0 || dw === 6) cls.push("weekend");
+      if (ds === todayStr) cls.push("today");
+      const dowCls = dw === 6 ? "sat" : (dw === 0 ? "sun" : "");
+      html += `<label class="${cls.join(" ")}" data-date="${ds}" id="d-${ds}">
+        <input type="checkbox">
+        <div class="date">${d.getMonth()+1}/${d.getDate()}<span class="dow ${dowCls}">${DOW[dw]}요일</span></div>
+        <div class="body"><span class="tag t-${type}">${type}</span><span class="txt">${esc(text)}</span>${memo ? `<span class="memo">${esc(memo)}</span>` : ""}${ds === todayStr ? `<span class="today-badge">오늘</span>` : ""}</div>
+      </label>`;
+    }
+    html += `</section>`;
+  });
+  $("plan").innerHTML = html;
+  $("plan").querySelectorAll(".row input").forEach(cb => cb.addEventListener("change", onToggle));
+  applyDone();
+}
+
+function applyDone(){
+  document.querySelectorAll(".row").forEach(row => {
+    const on = !!done[row.dataset.date];
+    row.querySelector("input").checked = on;
+    row.classList.toggle("done", on);
+  });
+  updateSummary();
+}
+
+function updateSummary(){
+  const total = PLAN.length, n = PLAN.filter(r => done[r[0]]).length, pct = Math.round(n / total * 100);
+  $("pct").textContent = pct + "%";
+  $("cnt").textContent = `${n} / ${total}일`;
+  $("bar").style.width = pct + "%";
+  document.querySelectorAll(".week-done").forEach(el => {
+    const days = PLAN.slice(Number(el.dataset.week)*7, Number(el.dataset.week)*7+7);
+    el.textContent = `${days.filter(r => done[r[0]]).length}/${days.length}`;
+  });
+  const t = new Date(), today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  const diff = Math.round((EXAM - today) / 86400000);
+  $("dday").innerHTML = `${diff > 0 ? "D-" + diff : (diff === 0 ? "D-Day" : "시험 끝")}<small>시험일 2/13 (토)</small>`;
+}
+
+function onToggle(e){
+  const ds = e.target.closest(".row").dataset.date, on = e.target.checked;
+  if (on) done[ds] = true; else delete done[ds];
+  saveLocal(); applyDone();
+  pushOne(ds, on);
+}
+
+$("goToday").addEventListener("click", () => {
+  let t = $("d-" + todayStr);
+  if (!t) t = todayStr < PLAN[0][0] ? $("d-" + PLAN[0][0]) : document.querySelector(".exam");
+  if (t) t.scrollIntoView({behavior:"smooth", block:"center"});
+});
+
+/* ───────── 동기화 상태 표시 ───────── */
+function setStatus(kind, text){
+  const b = $("syncBtn");
+  b.classList.remove("ok","busy","err");
+  if (kind) b.classList.add(kind);
+  $("syncText").textContent = text;
+}
+function panelMsg(text, kind){ const m = $("pMsg"); m.textContent = text || ""; m.className = "msg" + (kind ? " " + kind : ""); }
+
+/* ───────── Firebase ───────── */
+let fbReady = false, auth = null, db = null, docRef = null, unsub = null, currentUser = null;
+
+function savedConfig(){
+  try { return JSON.parse(localStorage.getItem(CFG_KEY) || "null"); } catch (e) { return null; }
+}
+// 이 기기에 직접 붙여넣은 설정이 있으면 그걸 먼저 써요. 없으면 파일에 들어 있는 설정을 써요.
+function getConfig(){ return savedConfig() || BUILT_IN_CONFIG; }
+let forceConfig = false;
+function parseConfig(text){
+  const keys = ["apiKey","authDomain","projectId","storageBucket","messagingSenderId","appId"], cfg = {};
+  for (const k of keys){
+    const m = text.match(new RegExp(`["']?${k}["']?\\s*:\\s*["'\`]([^"'\`]+)["'\`]`));
+    if (m) cfg[k] = m[1].trim();
+  }
+  if (!cfg.apiKey || !cfg.projectId) return null;
+  if (!cfg.authDomain) cfg.authDomain = cfg.projectId + ".firebaseapp.com";
+  return cfg;
+}
+
+function loadScript(src){
+  return new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = res; s.onerror = () => rej(new Error("load " + src));
+    document.head.appendChild(s);
+  });
+}
+async function loadSdk(){
+  if (window.firebase && firebase.firestore && firebase.auth) return;
+  let lastErr;
+  for (const host of SDK_HOSTS){
+    try {
+      const base = host(SDK_VERSION);
+      if (!window.firebase) await loadScript(base + "firebase-app-compat.js");
+      if (!firebase.auth) await loadScript(base + "firebase-auth-compat.js");
+      if (!firebase.firestore) await loadScript(base + "firebase-firestore-compat.js");
+      return;
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr;
+}
+
+async function initFirebase(){
+  const cfg = getConfig();
+  if (!cfg){ setStatus("", "이 기기에만 저장"); showStep(); return; }
+  setStatus("busy", "연결 중…");
+  try { await loadSdk(); }
+  catch (e){ setStatus("err", "연결 실패"); panelMsg("Firebase를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.", "err"); return; }
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    auth = firebase.auth(); db = firebase.firestore();
+    fbReady = true;
+  } catch (e){ setStatus("err", "설정 오류"); panelMsg("Firebase 설정값이 올바르지 않아요. 다시 붙여넣어 주세요.", "err"); return; }
+  auth.onAuthStateChanged(user => {
+    currentUser = user;
+    if (user) startSync(user); else { stopSync(); setStatus("", "로그인 필요"); }
+    showStep();
+  });
+}
+
+function startSync(user){
+  stopSync();
+  docRef = db.collection(COLLECTION).doc(user.uid);
+  setStatus("busy", "동기화 중…");
+  // 로그인 전에 이 기기에서 체크해 둔 것. 서버에 없는 날짜는 처음 연결될 때 올려요.
+  const localAtLogin = Object.assign({}, done);
+  let merged = false;
+  unsub = docRef.onSnapshot({ includeMetadataChanges: true }, snap => {
+    const data = snap.exists ? (snap.data() || {}) : {};
+    const remoteDone = Object.assign({}, data.done || {});
+    const localOnly = {};
+    for (const ds of Object.keys(localAtLogin)) if (localAtLogin[ds] && !(ds in remoteDone)) localOnly[ds] = true;
+    if (!merged && !snap.metadata.fromCache){
+      merged = true;
+      if (Object.keys(localOnly).length){
+        docRef.set({ done: localOnly, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
+          .catch(err => { setStatus("err", "저장 실패"); panelMsg(errText(err), "err"); });
+      }
+    }
+    const view = Object.assign(remoteDone, localOnly);
+    const next = {};
+    for (const [ds, v] of Object.entries(view)) if (v === true && VALID_DATES.has(ds)) next[ds] = true;
+    done = next; saveLocal(); applyDone();
+    if (snap.metadata.hasPendingWrites) setStatus("busy", "저장 중…");
+    else if (snap.metadata.fromCache) setStatus("busy", "오프라인");
+    else setStatus("ok", "동기화됨");
+  }, err => { setStatus("err", "동기화 오류"); panelMsg(errText(err), "err"); });
+}
+function stopSync(){ if (unsub){ unsub(); unsub = null; } docRef = null; }
+
+function pushOne(ds, on){
+  if (!docRef) return;
+  setStatus("busy", "저장 중…");
+  docRef.set({ done: { [ds]: on }, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
+    .catch(err => { setStatus("err", "저장 실패"); panelMsg(errText(err), "err"); });
+}
+
+function errText(err){
+  const c = (err && err.code) || "";
+  const map = {
+    "auth/invalid-email":"이메일 형식이 올바르지 않아요.",
+    "auth/missing-password":"비밀번호를 입력해 주세요.",
+    "auth/invalid-credential":"이메일 또는 비밀번호가 맞지 않아요.",
+    "auth/wrong-password":"비밀번호가 맞지 않아요.",
+    "auth/user-not-found":"가입된 계정이 없어요. '처음이면 계정 만들기'를 눌러 주세요.",
+    "auth/email-already-in-use":"이미 가입된 이메일이에요. 로그인을 눌러 주세요.",
+    "auth/weak-password":"비밀번호는 6자 이상이어야 해요.",
+    "auth/too-many-requests":"시도가 너무 많아요. 잠시 후 다시 해 주세요.",
+    "auth/network-request-failed":"인터넷 연결을 확인해 주세요.",
+    "auth/operation-not-allowed":"Firebase 콘솔에서 이메일/비밀번호 로그인을 켜 주세요. (Authentication › 로그인 방법)",
+    "auth/configuration-not-found":"Firebase 콘솔에서 Authentication을 시작하고 이메일/비밀번호 로그인을 켜 주세요.",
+    "auth/api-key-not-valid.-please-pass-a-valid-api-key.":"apiKey가 올바르지 않아요. 설정을 다시 붙여넣어 주세요.",
+    "auth/invalid-api-key":"apiKey가 올바르지 않아요. 설정을 다시 붙여넣어 주세요.",
+    "auth/operation-not-supported-in-this-environment":"이 방식으로 연 파일에서는 로그인이 안 돼요. 웹 주소(https)로 올린 페이지에서 열어 주세요.",
+    "permission-denied":"Firestore 규칙이 막고 있어요. 안내의 규칙을 붙여넣고 게시해 주세요.",
+    "not-found":"Firestore 데이터베이스가 아직 없어요. Firestore Database를 만들어 주세요.",
+    "unavailable":"서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요."
+  };
+  if (/api-key/.test(c)){ forceConfig = true; setTimeout(showStep, 0); }
+  return map[c] || ("오류가 났어요" + (c ? ` (${c})` : "") + ".");
+}
+
+/* ───────── 설정 창 ───────── */
+function showStep(){
+  const hasCfg = !!getConfig();
+  $("stepConfig").classList.toggle("hidden", hasCfg && !forceConfig);
+  $("stepLogin").classList.toggle("hidden", !hasCfg || !!currentUser);
+  $("stepIn").classList.toggle("hidden", !currentUser);
+  $("cfgReset").classList.toggle("hidden", !savedConfig());
+  $("setupGuide").classList.toggle("hidden", !!BUILT_IN_CONFIG && !forceConfig);
+  if (currentUser) $("whoText").textContent = `${currentUser.email} 계정으로 로그인됨`;
+}
+function openPanel(){ showStep(); $("overlay").classList.add("open"); }
+function closePanel(){ $("overlay").classList.remove("open"); panelMsg(""); }
+
+$("syncBtn").addEventListener("click", openPanel);
+$("closePanel").addEventListener("click", closePanel);
+$("overlay").addEventListener("click", e => { if (e.target === $("overlay")) closePanel(); });
+
+$("cfgSave").addEventListener("click", async () => {
+  const cfg = parseConfig($("cfgInput").value);
+  if (!cfg){ panelMsg("apiKey와 projectId를 찾지 못했어요. firebaseConfig 코드를 통째로 붙여넣어 주세요.", "err"); return; }
+  try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+  panelMsg("설정을 저장했어요. 다시 불러올게요…", "ok");
+  forceConfig = false;
+  if (fbReady){ setTimeout(() => location.reload(), 600); return; }
+  showStep();
+  await initFirebase();
+});
+
+$("cfgReset").addEventListener("click", async () => {
+  if (!confirm("이 기기에 저장된 Firebase 설정을 지울까요? 체크 기록은 남아 있어요.")) return;
+  try { if (auth) await auth.signOut(); } catch (e) {}
+  stopSync(); currentUser = null;
+  try { localStorage.removeItem(CFG_KEY); } catch (e) {}
+  try { if (window.firebase && firebase.apps.length) await firebase.app().delete(); } catch (e) {}
+  fbReady = false; auth = null; db = null;
+  setStatus("", "이 기기에만 저장"); panelMsg("설정을 지웠어요.", "ok"); showStep();
+});
+
+async function doAuth(isSignup){
+  if (!fbReady){ panelMsg("Firebase에 아직 연결되지 않았어요. 잠시 후 다시 눌러 주세요.", "err"); return; }
+  const email = $("email").value.trim(), pw = $("pw").value;
+  $("loginBtn").disabled = $("signupBtn").disabled = true;
+  panelMsg(isSignup ? "계정을 만드는 중…" : "로그인 중…");
+  try {
+    if (isSignup) await auth.createUserWithEmailAndPassword(email, pw);
+    else await auth.signInWithEmailAndPassword(email, pw);
+    $("pw").value = "";
+    panelMsg("로그인했어요. 이제 체크 내용이 동기화돼요.", "ok");
+  } catch (err){ panelMsg(errText(err), "err"); }
+  finally { $("loginBtn").disabled = $("signupBtn").disabled = false; }
+}
+$("loginBtn").addEventListener("click", () => doAuth(false));
+$("signupBtn").addEventListener("click", () => doAuth(true));
+$("pw").addEventListener("keydown", e => { if (e.key === "Enter") doAuth(false); });
+$("logoutBtn").addEventListener("click", async () => {
+  try { await auth.signOut(); panelMsg("로그아웃했어요. 체크 기록은 이 기기에 남아 있어요.", "ok"); } catch (err){ panelMsg(errText(err), "err"); }
+});
+
+$("copyRules").addEventListener("click", async () => {
+  const text = $("rulesText").textContent;
+  try { await navigator.clipboard.writeText(text); panelMsg("규칙을 복사했어요.", "ok"); }
+  catch (e){
+    const r = document.createRange(); r.selectNodeContents($("rulesText"));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    panelMsg("규칙을 선택해 두었어요. 길게 눌러 복사해 주세요.");
+  }
+});
+
+render();
+initFirebase();
+</script>
+</body>
+</html>
